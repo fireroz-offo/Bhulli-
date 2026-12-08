@@ -65,8 +65,8 @@ fun promptBio(a: FragmentActivity, onOk: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Navy).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Brand()
         Card { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Owner setup / मालिक सेटअप", fontWeight = FontWeight.Bold)
-            OutlinedTextField(biz, { biz = it }, label = { Text("Business name / दुकान का नाम") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Text("Owner setup / \u092E\u093E\u0932\u093F\u0915 \u0938\u0947\u091F\u0905\u092A", fontWeight = FontWeight.Bold)
+            OutlinedTextField(biz, { biz = it }, label = { Text("Business name / \u0926\u0941\u0915\u093E\u0928 \u0915\u093E \u0928\u093E\u092E") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(pin, { pin = it.filter(Char::isDigit).take(6) }, label = { Text("App PIN (4-6 digits)") }, singleLine = true,
                 visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), modifier = Modifier.fillMaxWidth())
             OutlinedTextField(pin2, { pin2 = it.filter(Char::isDigit).take(6) }, label = { Text("Confirm PIN") }, singleLine = true,
@@ -94,7 +94,7 @@ fun promptBio(a: FragmentActivity, onOk: () -> Unit) {
             OutlinedTextField(pin, { pin = it.filter(Char::isDigit).take(6); err = false }, label = { Text("PIN") }, singleLine = true, isError = err,
                 visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), modifier = Modifier.fillMaxWidth())
             if (err) Text("Wrong PIN", color = Red)
-            Button({ if (sec.check(pin)) unlock() else { err = true; pin = "" } }, Modifier.fillMaxWidth()) { Text("Unlock / खोलें") }
+            Button({ if (sec.check(pin)) unlock() else { err = true; pin = "" } }, Modifier.fillMaxWidth()) { Text("Unlock / \u0916\u094B\u0932\u0947\u0902") }
             if (sec.bioOn) OutlinedButton({ promptBio(a, unlock) }, Modifier.fillMaxWidth()) { Text("Use biometric") }
         } }
     }

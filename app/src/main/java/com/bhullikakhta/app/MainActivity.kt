@@ -137,7 +137,7 @@ fun st(l: String, v: String, c: Color = Color.Unspecified) = Triple(l, v, c)
                 0 -> HomeTab(sec.biz, customers, txns, sales, entries, pending, lastBackup) { dlg = it }
                 1 -> CustomersTab(customers, txns, { open = it }) { editing = null; dlg = "cust" }
                 2 -> LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item { Button({ dlg = "sale" }) { Text("Add Sale / बिक्री जोड़ें") } }
+                    item { Button({ dlg = "sale" }) { Text("Add Sale / \u092C\u093F\u0915\u094D\u0930\u0940 \u091C\u094B\u0921\u093C\u0947\u0902") } }
                     items(sales, key = { it.id }) { s ->
                         ItemRow(s.description, "${fmtDate(s.date)} | ${s.paymentType} | qty ${s.quantity}" + (customers.firstOrNull { it.id == s.customerId }?.let { " | ${it.name}" } ?: ""), money(s.total), Emerald)
                     }
@@ -162,19 +162,19 @@ fun st(l: String, v: String, c: Color = Color.Unspecified) = Triple(l, v, c)
     val textOf = { ex: List<String> -> ex.filter { it.isNotBlank() }.joinToString(" | ") }
     when (dlg) {
         "cust" -> CustomerDialog(editing, { dlg = "" }) { vm.go { vm.repo.saveCustomer(it) }; dlg = "" }
-        "udhaar" -> EntryDialog("Add Udhaar / उधार", customers, cur, extras = listOf("Description", "Notes"), onDismiss = { dlg = "" }) { c, a, _, ex, d ->
+        "udhaar" -> EntryDialog("Add Udhaar / \u0909\u0927\u093E\u0930", customers, cur, extras = listOf("Description", "Notes"), onDismiss = { dlg = "" }) { c, a, _, ex, d ->
             vm.go { vm.repo.addTxn(Txn(customerId = c!!.id, type = "UDHAAR", amount = a, date = d, note = textOf(ex))) }; dlg = "" }
-        "pay" -> EntryDialog("Receive Payment / भुगतान", customers, cur, methods = listOf("Cash", "UPI", "Bank Transfer", "Other"),
+        "pay" -> EntryDialog("Receive Payment / \u092D\u0941\u0917\u0924\u093E\u0928", customers, cur, methods = listOf("Cash", "UPI", "Bank Transfer", "Other"),
             extras = listOf("Reference no. (optional)", "Notes"), onDismiss = { dlg = "" }) { c, a, m, ex, d ->
             vm.go { vm.repo.addTxn(Txn(customerId = c!!.id, type = "PAYMENT", amount = a, date = d, method = m, reference = ex[0], note = ex[1])) }; dlg = "" }
-        "sale" -> EntryDialog("Add Sale / बिक्री", customers, cur, custOptional = true, methods = listOf("Cash", "Credit"), amountLabel = "Unit price ₹",
-            extras = listOf("Item / description", "Quantity (default 1)", "Discount ₹ (optional)", "Notes"), onDismiss = { dlg = "" }) { c, a, m, ex, d ->
+        "sale" -> EntryDialog("Add Sale / \u092C\u093F\u0915\u094D\u0930\u0940", customers, cur, custOptional = true, methods = listOf("Cash", "Credit"), amountLabel = "Unit price \u20B9",
+            extras = listOf("Item / description", "Quantity (default 1)", "Discount \u20B9 (optional)", "Notes"), onDismiss = { dlg = "" }) { c, a, m, ex, d ->
             val qty = ex[1].toDoubleOrNull()?.takeIf { it > 0 } ?: 1.0
             val disc = parsePaise(ex[2]) ?: 0L
             val gross = BigDecimal(a).multiply(BigDecimal(qty)).setScale(0, RoundingMode.HALF_UP).toLong()
             val total = maxOf(0L, gross - disc)
             vm.go { vm.repo.addSale(Sale(customerId = c?.id, description = ex[0].ifBlank { "Sale" }, quantity = qty, unitPrice = a, discount = disc, total = total, paymentType = m, date = d, notes = ex[3])) }; dlg = "" }
-        "exp", "inc" -> EntryDialog(if (dlg == "exp") "Add Expense / खर्च" else "Add Income / आय", null, methods = listOf("Cash", "UPI", "Bank", "Other"),
+        "exp", "inc" -> EntryDialog(if (dlg == "exp") "Add Expense / \u0916\u0930\u094D\u091A" else "Add Income / \u0906\u092F", null, methods = listOf("Cash", "UPI", "Bank", "Other"),
             extras = listOf("Category (Rent, Electricity, Transport, Salary, Purchase, Maintenance, Other or custom)", "Description", "Notes"), onDismiss = { dlg = "" }) { _, a, m, ex, d ->
             vm.go { vm.repo.addEntry(MoneyEntry(kind = if (dlg == "exp") "EXPENSE" else "INCOME", category = ex[0].ifBlank { "Other" }, amount = a, date = d, description = ex[1], method = m, notes = ex[2])) }; dlg = "" }
     }
@@ -208,12 +208,12 @@ fun st(l: String, v: String, c: Color = Color.Unspecified) = Triple(l, v, c)
         val b = bal(it, ts); filter == "all" || (filter == "due" && b > 0) || (filter == "adv" && b < 0)
     }.let { l -> if (sort == "name") l.sortedBy { it.name.lowercase() } else l.sortedByDescending { bal(it, ts) } }
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { OutlinedTextField(q, { q = it }, label = { Text("Search / खोजें") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
+        item { OutlinedTextField(q, { q = it }, label = { Text("Search / \u0916\u094B\u091C\u0947\u0902") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
         item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             FilterChip(filter == "all", { filter = "all" }, { Text("All") }); FilterChip(filter == "due", { filter = "due" }, { Text("Due") }); FilterChip(filter == "adv", { filter = "adv" }, { Text("Advance") })
             FilterChip(sort == "name", { sort = "name" }, { Text("Sort: name") }); FilterChip(sort == "bal", { sort = "bal" }, { Text("Sort: balance") })
         } }
-        item { Button(add) { Text("Add Customer / ग्राहक जोड़ें") } }
+        item { Button(add) { Text("Add Customer / \u0917\u094D\u0930\u093E\u0939\u0915 \u091C\u094B\u0921\u093C\u0947\u0902") } }
         items(list, key = { it.id }) { c -> val b = bal(c, ts); ItemRow(c.name, c.mobile, money(b), if (b > 0) Red else Emerald, { open(c.id) }) }
     }
 }
@@ -224,7 +224,7 @@ fun st(l: String, v: String, c: Color = Color.Unspecified) = Triple(l, v, c)
     val t = dayStart()
     val s = when (p) { 0 -> summarize(t, t + DAY, sales, ts, es); 1 -> summarize(t - 6 * DAY, t + DAY, sales, ts, es); 2 -> summarize(monthStart(), Long.MAX_VALUE, sales, ts, es); else -> summarize(0, Long.MAX_VALUE, sales, ts, es) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Reports / रिपोर्ट", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text("Reports / \u0930\u093F\u092A\u094B\u0930\u094D\u091F", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("Today", "7 days", "This month", "All").forEachIndexed { i, l -> FilterChip(p == i, { p = i }, { Text(l) }) }
         }
@@ -239,7 +239,7 @@ fun st(l: String, v: String, c: Color = Color.Unspecified) = Triple(l, v, c)
         OutlinedButton({ locked.value = true }, Modifier.fillMaxWidth()) { Text("Lock now") }
         Text("Pending sync: $pending (cloud sync not configured; app works fully offline)")
         Text("Audit log entries: $audits")
-        Text("BHULLI KA KHTA v1.0.0  |  ${sec.biz}  |  Currency INR (₹)", style = MaterialTheme.typography.bodySmall)
+        Text("BHULLI KA KHTA v1.0.0  |  ${sec.biz}  |  Currency INR (\u20B9)", style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -249,6 +249,45 @@ fun st(l: String, v: String, c: Color = Color.Unspecified) = Triple(l, v, c)
     var err by remember { mutableStateOf("") }
     AlertDialog(onDismiss, title = { Text(if (c == null) "Add Customer" else "Edit Customer") }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(n, { n = it }, label = { Text("Name / नाम") }, singleLine = true)
+            OutlinedTextField(n, { n = it }, label = { Text("Name / \u0928\u093E\u092E") }, singleLine = true)
             OutlinedTextField(m, { m = it }, label = { Text("Mobile") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
-            OutlinedTextField(a, { a = it }, label = { Text("Addres
+            OutlinedTextField(a, { a = it }, label = { Text("Address") })
+            OutlinedTextField(o, { o = it }, label = { Text("Opening balance \u20B9 (negative = advance)") }, singleLine = true)
+            OutlinedTextField(nt, { nt = it }, label = { Text("Notes") })
+            if (err.isNotEmpty()) Text(err, color = Red)
+        } }, confirmButton = { Button({
+            val ob = parsePaise(o)
+            if (n.isBlank()) err = "Enter name" else if (ob == null) err = "Invalid opening balance"
+            else onSave((c ?: Customer(name = n)).copy(name = n.trim(), mobile = m.trim(), address = a.trim(), openingBalance = ob, notes = nt))
+        }) { Text("Save") } }, dismissButton = { TextButton(onDismiss) { Text("Cancel") } })
+}
+
+@Composable fun EntryDialog(title: String, customers: List<Customer>?, pre: Customer? = null, custOptional: Boolean = false, methods: List<String>? = null,
+                            amountLabel: String = "Amount \u20B9 / \u0930\u0915\u092E", extras: List<String> = emptyList(), onDismiss: () -> Unit,
+                            onSave: (Customer?, Long, String, List<String>, Long) -> Unit) {
+    var cust by remember { mutableStateOf(pre) }; var amt by remember { mutableStateOf("") }
+    var method by remember { mutableStateOf(methods?.firstOrNull() ?: "") }; var date by remember { mutableStateOf(fmtDate(now())) }
+    val ex = remember { mutableStateListOf<String>().apply { repeat(extras.size) { add("") } } }
+    var err by remember { mutableStateOf("") }; var menu by remember { mutableStateOf(false) }
+    AlertDialog(onDismiss, title = { Text(title) }, text = {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (customers != null) Box {
+                OutlinedButton({ menu = true }) { Text(cust?.name ?: "Select customer / \u0917\u094D\u0930\u093E\u0939\u0915 \u091A\u0941\u0928\u0947\u0902") }
+                DropdownMenu(menu, { menu = false }) { customers.forEach { c -> DropdownMenuItem(text = { Text(c.name) }, onClick = { cust = c; menu = false }) } }
+            }
+            OutlinedTextField(amt, { amt = it }, label = { Text(amountLabel) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+            methods?.let { ms -> Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) { ms.forEach { m -> FilterChip(method == m, { method = m }, { Text(m, maxLines = 1) }) } } }
+            OutlinedTextField(date, { date = it }, label = { Text("Date dd-MM-yyyy") }, singleLine = true)
+            extras.forEachIndexed { i, l -> OutlinedTextField(ex[i], { ex[i] = it }, label = { Text(l) }) }
+            if (err.isNotEmpty()) Text(err, color = Red)
+        } }, confirmButton = { Button({
+            val a = parsePaise(amt); val d = parseDate(date)
+            val need = customers != null && (!custOptional || method == "Credit")
+            when {
+                a == null || a <= 0 -> err = "Enter a valid amount"
+                d == null -> err = "Invalid date (dd-MM-yyyy)"
+                need && cust == null -> err = "Select a customer"
+                else -> onSave(cust, a, method, ex.toList(), d)
+            }
+        }) { Text("Save") } }, dismissButton = { TextButton(onDismiss) { Text("Cancel") } })
+}

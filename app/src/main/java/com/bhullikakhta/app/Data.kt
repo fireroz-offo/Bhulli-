@@ -16,7 +16,7 @@ fun dayStart(t: Long = now()): Long = Calendar.getInstance().apply {
     timeInMillis = t; set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
 }.timeInMillis
 fun monthStart(): Long = Calendar.getInstance().apply { timeInMillis = dayStart(); set(Calendar.DAY_OF_MONTH, 1) }.timeInMillis
-fun money(p: Long): String = (if (p < 0) "-₹" else "₹") + "%,.2f".format(Math.abs(p) / 100.0)
+fun money(p: Long): String = (if (p < 0) "-\u20B9" else "\u20B9") + "%,.2f".format(Math.abs(p) / 100.0)
 fun parsePaise(s: String): Long? =
     s.trim().toBigDecimalOrNull()?.multiply(BigDecimal(100))?.setScale(0, RoundingMode.HALF_UP)?.toLong()
 fun fmtDate(t: Long): String = SimpleDateFormat("dd-MM-yyyy", Locale.US).format(Date(t))
