@@ -1,12 +1,8 @@
 name: Unzip Project
 on:
   workflow_dispatch:
-    inputs:
-      zip_name:
-        description: Zip file name in repo root
-        default: bhulli-ka-khta.zip
   push:
-    paths: ['bhulli-ka-khta.zip']
+    paths: ['**.zip']
 permissions:
   contents: write
   actions: write
@@ -14,12 +10,17 @@ jobs:
   unzip:
     runs-on: ubuntu-latest
     env:
-      ZIP: ${{ github.event.inputs.zip_name || 'bhulli-ka-khta.zip' }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip into repo root
+      - name: Find and unzip
         run: |
+          ZIP=$(find . -iname "*.zip" -not -path "./.git/*" | head -n1)
+          if [ -z "$ZIP" ]; then
+            echo "No .zip file found in this branch. Files present:"; ls -la
+            exit 1
+          fi
+          echo "Using $ZIP"
           unzip -o "$ZIP" -x ".github/*" "__MACOSX/*"
           rm -f "$ZIP"
       - name: Commit extracted files
@@ -27,7 +28,7 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add -A
-          git commit -m "Unzip project from $ZIP" || echo "nothing to commit"
+          git commit -m "Unzip project" || echo "nothing to commit"
           git push
       - name: Trigger APK build
         run: gh workflow run build.yml --ref "${{ github.ref_name }}"
