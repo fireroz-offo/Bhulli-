@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -250,43 +251,4 @@ fun st(l: String, v: String, c: Color = Color.Unspecified) = Triple(l, v, c)
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(n, { n = it }, label = { Text("Name / नाम") }, singleLine = true)
             OutlinedTextField(m, { m = it }, label = { Text("Mobile") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
-            OutlinedTextField(a, { a = it }, label = { Text("Address") })
-            OutlinedTextField(o, { o = it }, label = { Text("Opening balance ₹ (negative = advance)") }, singleLine = true)
-            OutlinedTextField(nt, { nt = it }, label = { Text("Notes") })
-            if (err.isNotEmpty()) Text(err, color = Red)
-        } }, confirmButton = { Button({
-            val ob = parsePaise(o)
-            if (n.isBlank()) err = "Enter name" else if (ob == null) err = "Invalid opening balance"
-            else onSave((c ?: Customer(name = n)).copy(name = n.trim(), mobile = m.trim(), address = a.trim(), openingBalance = ob, notes = nt))
-        }) { Text("Save") } }, dismissButton = { TextButton(onDismiss) { Text("Cancel") } })
-}
-
-@Composable fun EntryDialog(title: String, customers: List<Customer>?, pre: Customer? = null, custOptional: Boolean = false, methods: List<String>? = null,
-                            amountLabel: String = "Amount ₹ / रकम", extras: List<String> = emptyList(), onDismiss: () -> Unit,
-                            onSave: (Customer?, Long, String, List<String>, Long) -> Unit) {
-    var cust by remember { mutableStateOf(pre) }; var amt by remember { mutableStateOf("") }
-    var method by remember { mutableStateOf(methods?.firstOrNull() ?: "") }; var date by remember { mutableStateOf(fmtDate(now())) }
-    val ex = remember { mutableStateListOf<String>().apply { repeat(extras.size) { add("") } } }
-    var err by remember { mutableStateOf("") }; var menu by remember { mutableStateOf(false) }
-    AlertDialog(onDismiss, title = { Text(title) }, text = {
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (customers != null) Box {
-                OutlinedButton({ menu = true }) { Text(cust?.name ?: "Select customer / ग्राहक चुनें") }
-                DropdownMenu(menu, { menu = false }) { customers.forEach { c -> DropdownMenuItem(text = { Text(c.name) }, onClick = { cust = c; menu = false }) } }
-            }
-            OutlinedTextField(amt, { amt = it }, label = { Text(amountLabel) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-            methods?.let { ms -> Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) { ms.forEach { m -> FilterChip(method == m, { method = m }, { Text(m, maxLines = 1) }) } } }
-            OutlinedTextField(date, { date = it }, label = { Text("Date dd-MM-yyyy") }, singleLine = true)
-            extras.forEachIndexed { i, l -> OutlinedTextField(ex[i], { ex[i] = it }, label = { Text(l) }) }
-            if (err.isNotEmpty()) Text(err, color = Red)
-        } }, confirmButton = { Button({
-            val a = parsePaise(amt); val d = parseDate(date)
-            val need = customers != null && (!custOptional || method == "Credit")
-            when {
-                a == null || a <= 0 -> err = "Enter a valid amount"
-                d == null -> err = "Invalid date (dd-MM-yyyy)"
-                need && cust == null -> err = "Select a customer"
-                else -> onSave(cust, a, method, ex.toList(), d)
-            }
-        }) { Text("Save") } }, dismissButton = { TextButton(onDismiss) { Text("Cancel") } })
-}
+            OutlinedTextField(a, { a = it }, label = { Text("Addres
